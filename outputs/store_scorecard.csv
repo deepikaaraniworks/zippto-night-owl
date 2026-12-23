@@ -1,0 +1,17 @@
+store_id,city,orders_per_night,margin_per_order_before_store,margin_per_night_now,breakeven_orders_now,margin_per_order_with_fee,orders_per_night_with_fee,margin_per_night_with_fee,breakeven_orders_with_fee,verdict
+SBEN01,Bengaluru,46.21,50.01,11.37,45.99,63.4,43.01,426.44,36.28,Keep
+SBEN02,Bengaluru,44.54,48.9,-122.42,47.04,62.04,41.44,270.97,37.08,Fix (restore fee)
+SBEN03,Bengaluru,44.12,49.84,-100.79,46.15,61.9,41.06,241.82,37.15,Fix (restore fee)
+SBEN00,Bengaluru,44.95,48.81,-106.3,47.12,60.03,41.83,210.95,38.31,Fix (restore fee)
+SMUM02,Mumbai,41.27,49.44,-259.61,46.52,62.16,38.4,87.21,37.0,Fix (restore fee)
+SMUM03,Mumbai,40.09,45.76,-465.37,50.26,61.59,37.31,-2.31,37.34,Borderline
+SMUM00,Mumbai,38.73,49.32,-389.87,46.64,63.18,36.04,-22.94,36.41,Borderline
+SMUM01,Mumbai,40.14,47.51,-392.67,48.41,60.86,37.36,-26.6,37.79,Borderline
+SHYD03,Hyderabad,23.18,50.7,-1124.86,45.37,66.83,21.57,-858.57,34.42,Close
+SGUR01,Gurugram,23.93,45.79,-1204.23,50.23,62.21,22.27,-914.82,36.97,Close
+SGUR02,Gurugram,23.36,49.36,-1147.05,46.59,63.19,21.74,-926.6,36.4,Close
+SGUR03,Gurugram,23.61,47.28,-1183.78,48.64,60.27,21.97,-975.94,38.16,Close
+SHYD01,Hyderabad,22.55,49.67,-1179.82,46.31,63.01,20.99,-977.5,36.5,Close
+SHYD02,Hyderabad,22.14,49.82,-1196.8,46.16,62.8,20.61,-1005.97,36.62,Close
+SHYD00,Hyderabad,22.5,48.4,-1210.96,47.52,60.77,20.94,-1027.63,37.85,Close
+SGUR00,Gurugram,22.66,48.37,-1203.87,47.55,58.58,21.09,-1064.65,39.26,Close

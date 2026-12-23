@@ -1,0 +1,3 @@
+period,orders,gmv,discount,net_revenue,rider_cost,packaging,refund_gmv,store_cost,margin,total_margin,margin_after_refunds
+day,144383,575.3,11.73,138.99,34.81,7.0,10.42,0.0,97.17,14030313.76,94.88
+night,29343,475.08,10.84,113.71,58.0,7.0,12.92,70.23,-21.52,-631513.43,-24.36

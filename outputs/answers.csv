@@ -1,0 +1,36 @@
+number,question,answer,query
+Q1,Delivered orders after cleaning,delivered_orders=316981,SELECT COUNT(*) AS delivered_orders FROM orders;
+Q2,Net GMV by city since launch,"city=Bengaluru, net_gmv=32123771.74; city=Mumbai, net_gmv=29164027.49; city=Gurugram, net_gmv=17017372.66; city=Hyderabad, net_gmv=16815852.52","SELECT city, ROUND(SUM(gmv - refund_gmv), 2) AS net_gmv FROM post GROUP BY city ORDER BY net_gmv DESC;"
+Q3,Night share of orders since launch (%),night_share_pct=16.89,"SELECT ROUND(100.0 * AVG(period = 'night'), 2) AS night_share_pct FROM post;"
+Q4,Average order value,"period=day, aov=575.3; period=night, aov=475.08","SELECT period, ROUND(AVG(gmv), 2) AS aov FROM post GROUP BY period;"
+Q5,On-time %,"period=day, on_time_pct=66.58; period=night, on_time_pct=80.31","SELECT period, ROUND(100.0 * AVG(delivered_minutes <= promised_minutes), 2) AS on_time_pct FROM post GROUP BY period;"
+Q6,Contribution margin per order,"period=day, margin_per_order=97.17; period=night, margin_per_order=-21.52","WITH v AS (
+  SELECT p.period, SUM(c.margin_rate * (p.gmv - p.discount) + p.delivery_fee - r.rider_cost_per_order - c.packaging) AS m,
+         COUNT(*) AS n
+  FROM post p JOIN costs c JOIN rider_cost r ON r.hour = p.hour GROUP BY p.period),
+s AS (
+  SELECT (SELECT COUNT(*) FROM stores WHERE night_enabled)
+         * (SELECT CAST(julianday(MAX(date(created_at_ist))) - julianday('2026-09-28') AS INT) + 1 FROM post)
+         * night_store_cost AS store_cost FROM costs)
+SELECT period, ROUND((m - CASE WHEN period = 'night' THEN store_cost ELSE 0 END) / n, 2) AS margin_per_order FROM v JOIN s;"
+Q7,Night contribution margin per order by city (most negative first),"city=Hyderabad, night_margin_per_order=-52.14; city=Gurugram, night_margin_per_order=-50.65; city=Mumbai, night_margin_per_order=-9.41; city=Bengaluru, night_margin_per_order=-1.77","WITH v AS (
+  SELECT p.city, SUM(c.margin_rate * (p.gmv - p.discount) + p.delivery_fee - r.rider_cost_per_order - c.packaging) AS m,
+         COUNT(*) AS n
+  FROM post p JOIN costs c JOIN rider_cost r ON r.hour = p.hour WHERE p.period = 'night' GROUP BY p.city),
+d AS (SELECT CAST(julianday(MAX(date(created_at_ist))) - julianday('2026-09-28') AS INT) + 1 AS nights FROM post),
+s AS (SELECT city, COUNT(*) AS stores FROM stores WHERE night_enabled GROUP BY city)
+SELECT v.city, ROUND((v.m - s.stores * d.nights * c.night_store_cost) / v.n, 2) AS night_margin_per_order
+FROM v JOIN s ON s.city = v.city JOIN d JOIN costs c ORDER BY night_margin_per_order;"
+Q8,Night repeat rate (%),"night_repeat_pct=85.72, night_customers=8968","SELECT ROUND(100.0 * AVG(n >= 2), 2) AS night_repeat_pct, COUNT(*) AS night_customers
+FROM (SELECT customer_id, COUNT(*) AS n FROM post WHERE period = 'night' GROUP BY customer_id);"
+Q9,Refund rate (% of GMV),"period=day, refund_rate_pct=1.81; period=night, refund_rate_pct=2.72","SELECT period, ROUND(100.0 * SUM(refund_gmv) / SUM(gmv), 2) AS refund_rate_pct FROM post GROUP BY period;"
+Q10,Duplicate order rows removed,duplicate_rows=3702,SELECT COUNT(*) - COUNT(DISTINCT order_id || '|' || status) AS duplicate_rows FROM raw_orders;
+Q11,Raw rows stamped in UTC,utc_rows=102224,SELECT COUNT(*) AS utc_rows FROM raw_orders WHERE created_at LIKE '%Z';
+Q12,"Night orders per assigned user since launch, and lift (%)","free_users=21098, free_orders=15754, free_per_user=0.7467, control_users=20902, control_orders=13589, control_per_user=0.6501, lift_pct=14.85","WITH g AS (
+  SELECT a.experiment_group AS grp, COUNT(DISTINCT a.customer_id) AS users, COUNT(p.order_id) AS night_orders
+  FROM assignment a LEFT JOIN post p ON p.customer_id = a.customer_id AND p.period = 'night'
+  GROUP BY grp)
+SELECT f.users AS free_users, f.night_orders AS free_orders, ROUND(1.0 * f.night_orders / f.users, 4) AS free_per_user,
+       c.users AS control_users, c.night_orders AS control_orders, ROUND(1.0 * c.night_orders / c.users, 4) AS control_per_user,
+       ROUND(100.0 * ((1.0 * f.night_orders / f.users) / (1.0 * c.night_orders / c.users) - 1), 2) AS lift_pct
+FROM g f JOIN g c ON f.grp = 'free_delivery' AND c.grp = 'control';"

@@ -1,0 +1,7 @@
+issue,rows_affected,rows_before,rows_after,fix
+UTC timestamps mixed with IST,102224,340249,340249,Added 5h30m to UTC rows
+City spelling variants,102359,340249,340249,Mapped to 4 standard names
+Duplicate order rows,3702,340249,336547,Kept one row per order_id + status (app row first)
+Test orders (customer C_TEST_QA),900,336547,335647,Removed
+Refunds stored as negative rows,10005,335647,325642,Attached to the original order as refund_gmv
+Cancelled orders (not delivered),8661,325642,316981,Excluded
